@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Depreciation Master{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block content %}
+<button id="toggleSidebar" class="btn btn-sm btn-dark toggle-btn">☰</button>
+
+<h3 class="mt-4">Depreciation Master</h3>
+
+<form method="post" class="row g-3 mb-4">
+    {% csrf_token %}
+
+    <div class="col-md-4">
+        <select name="group" class="form-select" required>
+            <option value="">Select Asset Group</option>
+            {% for g in groups %}
+                <option value="{{ g.id }}">{{ g.group_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <input type="number"
+               step="0.01"
+               name="percent"
+               class="form-control"
+               placeholder="Depreciation %"
+               required>
+    </div>
+    <div class="col-md-3">
+
+<select name="financial_year" class="form-select" required>
+
+<option value="">Select Financial Year</option>
+
+{% for y in years %}
+
+<option value="{{y.id}}"
+{% if active_year and y.id == active_year.id %}
+selected
+{% endif %}
+>
+
+{{y.financial_year}}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+    <div class="col-md-2">
+        <button class="btn btn-dark w-100">
+            Calculate
+        </button>
+    </div>
+</form>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Group</th>
+            <th>Total Value</th>
+            <th>%</th>
+            <th>Depreciation</th>
+            <th>Net Value</th>
+            <th>Date</th>
+            <th>Financial Year</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in records %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.group.group_name }}</td>
+            <td>{{ r.total_value }}</td>
+            <td>{{ r.depreciation_percent }}%</td>
+            <td>{{ r.depreciation_amount }}</td>
+            <td><strong>{{ r.net_value }}</strong></td>
+            <td>{{ r.created_at|date:"d-m-Y" }}</td>
+            <td>{{ r.financial_year.financial_year }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8" class="text-center text-muted">
+                No depreciation calculated yet
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+{% endblock %}

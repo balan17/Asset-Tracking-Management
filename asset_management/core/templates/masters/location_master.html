@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Location Master{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block content %}
+<button id="toggleSidebar" class="btn btn-sm btn-dark toggle-btn">☰</button>
+
+<h3 class="mt-4">Location Master</h3>
+
+<div class="card p-4 mb-4">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+
+            <div class="col-md-3">
+                <label class="form-label">Location Code</label>
+                <input type="text" name="location_code" class="form-control" required>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Location Name</label>
+                <input type="text" name="location_name" class="form-control" required>
+            </div>
+
+            <div class="col-md-5">
+                <label class="form-label">Description</label>
+                <input type="text" name="description" class="form-control">
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-dark w-100">Add Location</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<h5>Location List</h5>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Location Code</th>
+            <th>Location Name</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for l in locations %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ l.location_code }}</td>
+            <td>{{ l.location_name }}</td>
+            <td>{{ l.description }}</td>
+            <td>
+                {% if l.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'toggle_location_status' l.id %}"
+                   class="btn btn-sm btn-dark">
+                    {% if l.is_active %}Deactivate{% else %}Activate{% endif %}
+                </a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center text-muted">No locations added</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

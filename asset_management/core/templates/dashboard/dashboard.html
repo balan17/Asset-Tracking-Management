@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<button id="toggleSidebar" class="btn btn-sm btn-dark toggle-btn">☰</button>
+{% if due_items %}
+
+<div id="maintenancePopup" class="alert alert-danger shadow" style="position:fixed; top:20px; right:20px; z-index:9999;">
+
+<h5 style="color:#b91c1c; font-weight:bold;">
+⚠ Maintenance Alert
+</h5>
+
+<ul>
+
+{% for item in due_items %}
+<li style="color:#7f1d1d; margin-bottom:6px;">
+{{item.asset.asset_name}}
+-
+{{item.activity_name}}
+(Due {{item.next_due_date}})
+</li>
+{% endfor %}
+
+</ul>
+
+<button class="btn btn-sm"
+style="background:#dc2626; color:white; border:none;"
+onclick="document.getElementById('maintenancePopup').style.display='none'">
+OK
+</button>
+
+</div>
+
+{% endif %}
+<h3 class="mt-3">Dashboard</h3>
+<p class="text-secondary">Welcome to Asset Management System</p>
+
+<!-- KPI CARDS -->
+<div class="row g-4 mb-4">
+
+<div class="col-md-3">
+<div class="dashboard-card">
+<h2>{{ total_assets }}</h2>
+<p>Total Assets</p>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dashboard-card">
+<h2>{{ issued_count }}</h2>
+<p>Issued</p>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dashboard-card">
+<h2>{{ returned_count }}</h2>
+<p>Returned</p>
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="dashboard-card">
+<h2>{{ scrap_count }}</h2>
+<p>Scrap</p>
+</div>
+</div>
+</div>
+<!-- CHARTS -->
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm chart-box">
+            <h6 class="mb-2">Depreciation Distribution</h6>
+            <canvas id="depreciationPie" height="220"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3 shadow-sm graph">
+            <h6 class="mb-2">Asset Purchase Value</h6>
+            <canvas id="assetBar" height="220"></canvas>
+        </div>
+    </div>
+</div>
+{{ depreciation_json|json_script:"depreciation-data" }}
+{{ asset_value_json|json_script:"asset-value-data" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+console.log("Chart JS Loaded");
+
+/* ---------- READ JSON ---------- */
+const depEl = document.getElementById("depreciation-data");
+const assetEl = document.getElementById("asset-value-data");
+
+/* 🔥 FIX STARTS HERE */
+const depRaw = JSON.parse(depEl.textContent);
+const assetRaw = JSON.parse(assetEl.textContent);
+
+const depreciationData = Array.isArray(depRaw)
+    ? depRaw
+    : Object.values(depRaw);
+
+const assetValueData = Array.isArray(assetRaw)
+    ? assetRaw
+    : Object.values(assetRaw);
+/* 🔥 FIX ENDS HERE */
+
+console.log("Dep Data:", depreciationData);
+console.log("Asset Data:", assetValueData);
+
+/* ---------- PIE CHART ---------- */
+if (depreciationData.length > 0) {
+    new Chart(document.getElementById("depreciationPie"), {
+        type: "pie",
+        data: {
+            labels: depreciationData.map(d => d.group__group_name),
+            datasets: [{
+                data: depreciationData.map(d => Number(d.total)),
+                backgroundColor: [ "#1f2937", // dark slate
+                    "#2563eb", // blue
+                    "#16a34a", // green
+                    "#f59e0b", // amber
+                    "#dc2626", // red
+                    "#7c3aed"  ],borderColor: "#ffffff",borderWidth: 2
+            }]
+        }
+    });
+}
+
+/* ---------- BAR CHART ---------- */
+if (assetValueData.length > 0) {
+    new Chart(document.getElementById("assetBar"), {
+        type: "bar",
+        data: {
+            labels: assetValueData.map(a => a.asset_name),
+            datasets: [{
+                data: assetValueData.map(a => Number(a.value)),
+                backgroundColor: [
+                    "#2563eb", // blue
+                    "#16a34a", // green
+                    "#f59e0b", // amber
+                    "#dc2626", // red
+                    "#7c3aed", // violet
+                    "#0ea5e9", // sky
+                    "#22c55e", // emerald
+                    "#e11d48", // rose
+                    "#a855f7", // purple
+                    "#14b8a6"  // teal
+                ],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    ticks: { beginAtZero: true }
+                }
+            }
+        }
+    });
+}
+</script>
+
+{% endblock %}

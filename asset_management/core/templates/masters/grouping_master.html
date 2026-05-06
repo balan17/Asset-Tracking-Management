@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Grouping Master{% endblock %}
+{% block body_class %}{% endblock %}
+
+{% block content %}
+<button id="toggleSidebar" class="btn btn-sm btn-dark toggle-btn">☰</button>
+
+<h3 class="mt-4">Grouping Master</h3>
+
+<form method="post" class="row g-3 mb-4">
+    {% csrf_token %}
+
+    <div class="col-md-4">
+        <input type="text"
+               name="group_name"
+               class="form-control"
+               placeholder="Enter Group Name"
+               value="{{ edit_group.group_name|default:'' }}"
+               required>
+    </div>
+<div class="col-md-5">
+    <div class="form-control" style="height:180px; overflow-y:auto;">
+
+        {% for a in assets %}
+            <label>
+                <input type="checkbox" name="assets" value="{{ a.id }}" {% if edit_group and a in edit_group.assets.all %} checked {% endif %}>
+                {{ a.asset_code }} - {{ a.asset_name }}
+            </label><br>
+        {% endfor %}
+
+    </div>
+    <small class="text-muted">Select one or more assets</small>
+</div>
+    <div class="col-md-3">
+
+<select name="financial_year" class="form-select" required>
+
+<option value="">Select Financial Year</option>
+
+{% for y in years %}
+
+<option value="{{y.id}}"
+{% if active_year and y.id == active_year.id %}
+selected
+{% endif %}
+>
+
+{{y.financial_year}}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+    <div class="col-md-2">
+        <button class="btn btn-dark w-100">
+            {{ edit_group|yesno:"Update Group,Save Group" }}
+        </button>
+    </div>
+</form>
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Group Name</th>
+            <th>Assets</th>
+            <th>Financial Year</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for g in groups %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ g.group_name }}</td>
+            <td>
+                {% for a in g.assets.all %}
+                    <span class="badge bg-secondary">{{ a.asset_name }}</span>
+                {% endfor %}
+            </td>
+            <td>{{ g.financial_year.financial_year }}</td>
+            <td>
+                {% if g.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+            </td>
+            <td class="text-center">
+    <!-- Edit -->
+    <a href="{% url 'grouping_edit' g.id %}"
+       class="text-warning me-3"
+       title="Edit">
+        <i class="bi bi-pencil-square fs-5"></i>
+    </a>
+    <!-- Delete -->
+    <a href="{% url 'grouping_delete' g.id %}"
+       class="text-danger"
+       title="Delete"
+       onclick="return confirm('Delete this group?')">
+        <i class="bi bi-trash-fill fs-5"></i>
+    </a>
+</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center text-muted">
+                No groups created
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
